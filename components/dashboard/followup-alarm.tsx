@@ -46,15 +46,13 @@ export function FollowUpAlarm({
       if (settings.notifyBrowser && typeof window !== "undefined" && "Notification" in window) {
         for (const item of due) {
           const key = `${item.followUp.id}:${item.followUp.nextPromptAt ?? "initial"}`;
-          if (!alertedRef.current.has(key)) {
+          if (!alertedRef.current.has(key) && Notification.permission === "granted") {
             alertedRef.current.add(key);
-            if (Notification.permission === "granted") {
-              new Notification(`Follow up: ${item.ticket.ticketNumber}`, {
-                body: `Follow-up ${item.followUp.sequence} of ${settings.maxFollowUps}${
-                  item.ticket.clientName ? ` · ${item.ticket.clientName}` : ""
-                }`,
-              });
-            }
+            new Notification(`Follow up: ${item.ticket.ticketNumber}`, {
+              body: `Follow-up ${item.followUp.sequence} of ${settings.maxFollowUps}${
+                item.ticket.clientName ? ` · ${item.ticket.clientName}` : ""
+              }`,
+            });
           }
         }
       }

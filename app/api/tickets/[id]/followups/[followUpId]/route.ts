@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { readDb, writeDb } from "@/lib/db";
 import { getValidAccessToken, updateCalendarEvent } from "@/lib/google-calendar";
 
-type Action = "done" | "snooze" | "reopen";
+type Action = "done" | "snooze" | "reopen" | "reschedule";
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; followUpId: string }> }
 ) {
   const { id, followUpId } = await params;
-  const body = (await request.json()) as { action: Action; note?: string };
+  const body = (await request.json()) as { action: Action; note?: string; scheduledTime?: string };
 
   const db = await readDb();
   const ticketIndex = db.tickets.findIndex((t) => t.id === id);
@@ -38,6 +38,8 @@ export async function PATCH(
   } else if (body.action === "reopen") {
     followUp.status = "pending";
     followUp.completedAt = undefined;
+  } else if (body.action === "reschedule" && body.scheduledTime) {
+    followUp.scheduledTime = body.scheduledTime;
   }
 
   if (body.note !== undefined) {
@@ -60,6 +62,15 @@ export async function PATCH(
           });
         } else if (body.action === "snooze" && followUp.nextPromptAt) {
           const start = new Date(followUp.nextPromptAt);
+          const end = new Date(start.getTime() + 30 * 60_000);
+          await updateCalendarEvent(accessToken, followUp.googleEventId, {
+            start: { dateTime: start.toISOString() },
+            end: { dateTime: end.toISOString() },
+          });
+        } else if (body.action === "reschedule") {
+          const [h, m] = followUp.scheduledTime.split(":").map(Number);
+          const start = new Date(`${followUp.scheduledDate}T00:00:00.000Z`);
+          start.setUTCHours(h, m, 0, 0);
           const end = new Date(start.getTime() + 30 * 60_000);
           await updateCalendarEvent(accessToken, followUp.googleEventId, {
             start: { dateTime: start.toISOString() },
