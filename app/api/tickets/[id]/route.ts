@@ -18,7 +18,6 @@ export async function PATCH(
   const ticket = { ...db.tickets[index] };
   for (const key of allowed) {
     if (key in body) {
-      // @ts-expect-error - narrow assignment across allowed keys
       ticket[key] = body[key];
     }
   }

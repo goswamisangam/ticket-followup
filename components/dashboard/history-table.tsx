@@ -46,7 +46,7 @@ export function HistoryTable({ tickets }: { tickets: Ticket[] }) {
             onChange={(e) => setQuery(e.target.value)}
             className="h-8 w-48"
           />
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value ?? "all")}>
             <SelectTrigger className="h-8 w-32">
               <SelectValue />
             </SelectTrigger>

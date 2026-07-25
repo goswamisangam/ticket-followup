@@ -32,7 +32,7 @@ async function ensureDbFile(): Promise<void> {
   }
 }
 
-async function readDbFromFile(): Promise<DbShape> {
+async function readDbFromFile(): Promise<Partial<DbShape>> {
   await ensureDbFile();
   const raw = await fs.readFile(DB_PATH, "utf-8");
   return JSON.parse(raw) as Partial<DbShape>;
